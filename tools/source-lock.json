@@ -55,8 +55,8 @@
   },
   "freebsd": {
     "url": "https://github.com/freebsd/freebsd-src.git",
-    "ref": "releng/15.1",
-    "commit": "95719d8a895bf8170851e9844d9b4092b1d2b6fe",
+    "ref": "3eb35a58c777061124012cd868fda7e47771c022",
+    "commit": "3eb35a58c777061124012cd868fda7e47771c022",
     "paths": [
       "/sys/compat/linuxkpi/",
       "/sys/net80211/",
