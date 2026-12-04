@@ -21,8 +21,17 @@ def resolve(name, source, check_only):
     if not directory.exists():
         if check_only:
             raise SystemExit(f"missing source: {directory}")
+        # The lock pins a commit on a branch that keeps moving. A shallow clone of the branch
+        # leaves the checkout on its tip, so the comparison below would always report the tip
+        # as a mismatch on a clean tree (#140). Clone the branch, then fetch and check out the
+        # locked commit itself.
         subprocess.run(["git", "clone", "--depth", "1", "--branch", source["ref"],
                         "--filter=blob:none", "--sparse", source["url"], str(directory)], check=True)
+        if git(directory, "rev-parse", "HEAD") != source["commit"]:
+            subprocess.run(["git", "-C", str(directory), "fetch", "--depth", "1", "origin",
+                            source["commit"]], check=True)
+            subprocess.run(["git", "-C", str(directory), "checkout", "--quiet", source["commit"]],
+                           check=True)
     revision = git(directory, "rev-parse", "HEAD")
     if revision != source["commit"]:
         raise SystemExit(f"{name}: expected {source['commit']}, found {revision}; preserve the existing checkout and select the locked source")
